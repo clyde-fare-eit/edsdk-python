@@ -2009,8 +2009,13 @@ static PyObject* PyEds_DownloadEvfImage(PyObject *Py_UNUSED(self), PyObject *arg
         return nullptr;
     }
 
-    unsigned long retVal(EdsDownloadEvfImage(
-        pyEdsCamera->edsObj, pyEdsEvfImage->edsObj));
+    // The argument tuple keeps both handles alive while USB I/O blocks.
+    EdsCameraRef camera = pyEdsCamera->edsObj;
+    EdsEvfImageRef image = pyEdsEvfImage->edsObj;
+    EdsError retVal;
+    Py_BEGIN_ALLOW_THREADS
+    retVal = EdsDownloadEvfImage(camera, image);
+    Py_END_ALLOW_THREADS
     PyCheck_EDSERROR(retVal);
 
     Py_RETURN_NONE;
